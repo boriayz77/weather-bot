@@ -12,6 +12,7 @@ weather_router = Router()
 
 @weather_router.message(Command("weather"))
 async def get_weather_city(message: Message, state: FSMContext):
+    # получаем аргумент города
     args = message.text.split(maxsplit=1)
     if len(args) < 2:
         await message.answer("❗ Укажи город: <code>/weather</code> город", parse_mode="HTML")
@@ -33,7 +34,7 @@ async def get_weather_city(message: Message, state: FSMContext):
         return
 
     # запрос к API
-    weather_data = await fetch_weather_by_city(city, units_api)
+    weather_data = await fetch_weather_by_city(city)
     if not weather_data or "error" in weather_data:
         await message.answer("😔 Не удалось найти погоду для этого города.")
         return
@@ -44,6 +45,7 @@ async def get_weather_city(message: Message, state: FSMContext):
 
 @weather_router.message(F.location)
 async def get_weather_location(message: Message, state: FSMContext):
+    # читаем единицы измерения из state
     data = await state.get_data()
     units = data.get("units", "celsius")
     units_api = "metric" if units == "celsius" else "imperial"
@@ -59,7 +61,7 @@ async def get_weather_location(message: Message, state: FSMContext):
         return
 
     # запрос к API
-    weather_data = await fetch_weather_by_coords(lat, lon, units_api)
+    weather_data = await fetch_weather_by_coords(lat, lon)
     if not weather_data or "error" in weather_data:
         await message.answer("😔 Не удалось получить погоду по геолокации.")
         return

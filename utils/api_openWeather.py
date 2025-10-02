@@ -4,12 +4,22 @@ API_KEY = "390973219c4110f24b49ce8dcfc75358"
 BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
 
 
-async def fetch_weather_by_city(city: str, units: str = "metric"):
+async def fetch_weather_by_city(city: str):
+    """
+    Получает текущую погоду по названию города через OpenWeather API.
+
+    Args:
+        city (str): Название города (можно на русском или английском).
+
+    Returns:
+        dict: JSON-ответ OpenWeather в метрической системе (°C).
+              Если произошла ошибка (например, 404), вернёт словарь {"error": "..."}.
+    """
     params = {
         "q": city,
         "appid": API_KEY,
-        "units": "metric",
-        "lang": "ru"
+        "units": "metric",  # всегда запрашиваем в градусах Цельсия
+        "lang": "ru"        # локализация описания погоды
     }
     async with aiohttp.ClientSession() as session:
         async with session.get(BASE_URL, params=params) as resp:
@@ -18,12 +28,23 @@ async def fetch_weather_by_city(city: str, units: str = "metric"):
             return await resp.json()
 
 
-async def fetch_weather_by_coords(lat: float, lon: float, units: str = "metric"):
+async def fetch_weather_by_coords(lat: float, lon: float):
+    """
+    Получает текущую погоду по координатам (широта/долгота) через OpenWeather API.
+
+    Args:
+        lat (float): Географическая широта (например, 55.75 для Москвы).
+        lon (float): Географическая долгота (например, 37.61 для Москвы).
+
+    Returns:
+        dict: JSON-ответ OpenWeather в метрической системе (°C).
+              Если произошла ошибка (например, 404), вернёт словарь {"error": "..."}.
+    """
     params = {
         "lat": lat,
         "lon": lon,
         "appid": API_KEY,
-        "units": "metric",
+        "units": "metric",  # всегда запрашиваем в градусах Цельсия
         "lang": "ru"
     }
     async with aiohttp.ClientSession() as session:
@@ -31,4 +52,5 @@ async def fetch_weather_by_coords(lat: float, lon: float, units: str = "metric")
             if resp.status != 200:
                 return {"error": f"API error {resp.status}"}
             return await resp.json()
+
 
