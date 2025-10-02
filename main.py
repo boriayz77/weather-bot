@@ -6,6 +6,8 @@ from os import getenv
 from aiohttp import web
 from dotenv import load_dotenv, find_dotenv
 
+from utils.commands import set_commands
+
 load_dotenv(find_dotenv())
 from handlers.user_private import main_bot_router
 from aiogram import Bot, Dispatcher
@@ -31,6 +33,7 @@ dp.include_routers(
 async def main() -> None:
     # Initialize Bot instance with default bot properties which will be passed to all API calls
     # And the run events dispatching
+    await set_commands(bot)
     await asyncio.gather(
         dp.start_polling(bot),
     )
