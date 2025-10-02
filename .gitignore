@@ -1,0 +1,8 @@
+# === SQLite / DB files ===
+*.sqlite3
+*.db
+.venv/
+venv/
+ENV/
+env/
+.env
