@@ -35,8 +35,9 @@
     ```env
    BOT_TOKEN=ваш_токен_бота
 6. Запустите бота:
-  ```bash
-  python main.py
+   ```bash
+   python main.py
+
 
 ## 📋 Команды бота
 
