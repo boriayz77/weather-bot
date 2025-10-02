@@ -1,4 +1,5 @@
 import time
+from typing import Any
 
 # Время жизни кэша (в секундах)
 CACHE_TTL = 300  # 5 минут
@@ -26,7 +27,7 @@ def make_cache_key(city: str = None, lat: float = None, lon: float = None) -> st
     return "unknown"
 
 
-def get_from_cache(key: str):
+def get_from_cache(key: str) -> dict[str, Any] | None:
     """
     Получает данные из кэша по ключу.
 
@@ -34,8 +35,8 @@ def get_from_cache(key: str):
         key (str): Ключ кэша.
 
     Returns:
-        dict | None: Данные из кэша, если они актуальны (меньше CACHE_TTL).
-                     None, если данных нет или они устарели.
+        dict[str, Any] | None: Данные из кэша, если они актуальны (меньше CACHE_TTL).
+                               None, если данных нет или они устарели.
     """
     if key in weather_cache:
         data, ts = weather_cache[key]
@@ -47,12 +48,12 @@ def get_from_cache(key: str):
     return None
 
 
-def set_to_cache(key: str, data: dict):
+def set_to_cache(key: str, data: dict[str, Any]) -> None:
     """
     Сохраняет данные в кэш.
 
     Args:
         key (str): Ключ (город или координаты).
-        data (dict): Ответ от API (всегда в °C).
+        data (dict[str, Any]): Ответ от API (всегда в °C).
     """
     weather_cache[key] = (data, time.time())

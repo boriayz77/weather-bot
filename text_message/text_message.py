@@ -1,8 +1,12 @@
 from aiogram import html
 
+from utils.pydantic import WeatherResponse
 
 
 def get_start_message() -> str:
+    """
+        Сообщение для /start
+        """
     return (
         "👋 Привет! Я бот прогноза погоды.\n\n"
         "Я могу подсказать текущую погоду и краткий прогноз:\n"
@@ -14,24 +18,48 @@ def get_start_message() -> str:
         "Попробуй прямо сейчас! 😉"
     )
 
+def get_unknown_command_message() -> str:
+    """
+    Сообщение для непонятной команды или текста.
+    """
+    return (
+        "🤖 Я пока не знаю такую команду.\n\n"
+        "Попробуй вот так:\n"
+        f"• <code>/weather</code> {html.quote("<город>")} – узнать погоду\n"
+        "• Отправь 📍 геолокацию – погода по координатам\n\n"
+        "Ещё есть настройки:\n"
+        "• /celsius – показывать в °C\n"
+        "• /fahrenheit – показывать в °F"
+    )
 
 
 def convert_units(temp_c: float, units: str) -> float:
-    if units == "imperial":  # Fahrenheit
+    """
+    Конвертирует температуру в нужные единицы.
+    """
+    if units == "imperial":  # в °F
         return round(temp_c * 9 / 5 + 32, 1)
     return round(temp_c, 1)
 
 
-def format_weather(data: dict, units: str) -> str:
-    temp_c = data["main"]["temp"]  # всегда храним °C
+def format_weather(model: WeatherResponse, units: str) -> str:
+    """
+    Формирует красивый текст прогноза для пользователя.
+
+    Args:
+        model (WeatherResponse): распарсенный ответ API.
+        units (str): "metric" или "imperial".
+
+    Returns:
+        str: готовое сообщение для отправки в Telegram.
+    """
+    temp_c = model.main.temp  # в API и кэше всегда °C
     temp = convert_units(temp_c, units)
-    desc = data["weather"][0]["description"].capitalize()
-    wind = data["wind"]["speed"]
     unit_symbol = "°C" if units == "metric" else "°F"
 
     return (
-        f"🌤 Погода в {data['name']}:\n"
+        f"🌤 Погода в {model.name}:\n"
         f"Температура: {temp}{unit_symbol}\n"
-        f"Описание: {desc}\n"
-        f"Ветер: {wind} м/с"
+        f"Описание: {model.weather[0].description.capitalize()}\n"
+        f"Ветер: {model.wind.speed} м/с"
     )
