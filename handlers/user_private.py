@@ -36,3 +36,4 @@ async def set_fahrenheit(message: Message, state: FSMContext):
 
 
 
+
